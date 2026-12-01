@@ -46,17 +46,6 @@ function DictionaryPage() {
       <PageHeader
         title="IELTS Dictionary"
         subtitle="The words IELTS rewards, by topic, with Arabic meanings and examples."
-        action={
-          user ? (
-            <div className="text-end">
-              <p className="display tnum text-[1.75rem] leading-none">
-                {learned.size}
-                <span className="text-base text-muted"> / {TOTAL_WORDS}</span>
-              </p>
-              <p className="mt-1 text-xs text-muted">words learned</p>
-            </div>
-          ) : undefined
-        }
       />
 
       <p className="mb-4 text-sm text-muted">New here? Read <Link to="/blog/$slug" params={{ slug: "ielts-dictionary-guide" }} className="font-medium text-brand-700 underline underline-offset-4">how to use this dictionary</Link> in Arabic, with a weekly plan for learning the words.</p>
