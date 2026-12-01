@@ -59,6 +59,7 @@ export const PLAN: { slug: string; title: string; cluster: Cluster }[] = [
   { slug: "ielts-grammar-10-weeks", title: "تعلم قواعد الآيلتس في 10 أسابيع", cluster: "vocab" },
   { slug: "ielts-grammar-5-steps", title: "تعلم القواعد الإنجليزية في خمس خطوات", cluster: "vocab" },
   { slug: "ielts-dependent-prepositions", title: "حروف الجر التابعة للكلمات: قائمة لازمة للآيلتس", cluster: "vocab" },
+  { slug: "ielts-dictionary-guide", title: "قاموس الآيلتس: كيف تستخدم قاموس MoreIELTS لحفظ المفردات", cluster: "vocab" },
   { slug: "ielts-study-guide", title: "دليل مذاكرة الآيلتس: من أين تبدأ", cluster: "planning" },
   { slug: "ielts-one-month-plan", title: "خطة مذاكرة الآيلتس في شهر واحد", cluster: "planning" },
   { slug: "ielts-one-week-plan", title: "خطة آيلتس لأسبوع واحد: ماذا تفعل وماذا تتجنب", cluster: "planning" },

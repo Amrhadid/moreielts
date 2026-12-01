@@ -19,13 +19,14 @@ export function mk(
   faq: BlogPost["faq"],
   related: string[],
   ctaLine: string,
+  date = "2026-11-24",
 ): BlogPost {
   return {
     slug,
     title,
     description,
     cluster,
-    date: "2026-11-24",
+    date,
     readMins,
     intro,
     sections: [

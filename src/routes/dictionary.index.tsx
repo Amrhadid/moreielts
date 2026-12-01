@@ -59,6 +59,8 @@ function DictionaryPage() {
         }
       />
 
+      <p className="mb-4 text-sm text-muted">New here? Read <Link to="/blog/$slug" params={{ slug: "ielts-dictionary-guide" }} className="font-medium text-brand-700 underline underline-offset-4">how to use this dictionary</Link> in Arabic, with a weekly plan for learning the words.</p>
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 sm:max-w-md">
           <Icon

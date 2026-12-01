@@ -131,6 +131,9 @@ function WordPage() {
           <span className="text-sm text-muted">
             {entry.topicName} · {entry.topicNameAr}
           </span>
+          <span className="text-sm text-muted">
+            · <Link to="/blog/$slug" params={{ slug: "ielts-dictionary-guide" }} className="font-medium text-brand-700 underline underline-offset-4">how to use this dictionary</Link>
+          </span>
         </div>
 
         {!isPremium && (

@@ -9,8 +9,9 @@ import { WRITING } from "./posts/writing";
 import { SPEAKING } from "./posts/speaking";
 import { VOCAB } from "./posts/vocab";
 import { PLANNING } from "./posts/planning";
+import { DICTIONARY } from "./posts/dictionary";
 
-export const POSTS: BlogPost[] = [POST_BAND_SCORES, ...SCORES, ...LISTENING, ...READING, ...WRITING, ...SPEAKING, ...VOCAB, ...PLANNING];
+export const POSTS: BlogPost[] = [POST_BAND_SCORES, ...SCORES, ...LISTENING, ...READING, ...WRITING, ...SPEAKING, ...VOCAB, ...PLANNING, ...DICTIONARY];
 
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);
 

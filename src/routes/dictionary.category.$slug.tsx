@@ -83,6 +83,10 @@ function TopicPage() {
         / <span className="text-ink">{topic.name}</span>
       </nav>
 
+      <p className="mt-2 text-sm text-muted">
+        Not sure how to learn these words? Read <Link to="/blog/$slug" params={{ slug: "ielts-dictionary-guide" }} className="font-medium text-brand-700 underline underline-offset-4">how to use this dictionary</Link>.
+      </p>
+
       <div className="mt-4">
         <PageHeader
           title={
