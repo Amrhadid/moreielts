@@ -233,7 +233,7 @@ function vocabTask(minutes: number): PlanTask {
     title: "Learn 10 new words",
     detail: "Academic vocabulary with examples",
     minutes,
-    to: "/vocabulary",
+    to: "/dictionary",
     icon: "language",
   };
 }

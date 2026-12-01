@@ -22,7 +22,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "Drills", labelKey: "nav.drills", to: "/drills", icon: "sparkles", blurb: "Drill one question type" },
   { label: "Review", labelKey: "nav.review", to: "/review", icon: "repeat", blurb: "Your mistake notebook" },
   { label: "Writing lab", labelKey: "nav.writing", to: "/writing-lab", icon: "pen", blurb: "Essays with AI feedback" },
-  { label: "Vocabulary", labelKey: "nav.vocab", to: "/vocabulary", icon: "language", blurb: "Topic words for IELTS" },
+  { label: "Dictionary", labelKey: "nav.dictionary", to: "/dictionary", icon: "book", blurb: "Topic words with Arabic meanings" },
   { label: "Mock Test", labelKey: "nav.mock", to: "/mock", icon: "clipboard", inTabs: true, blurb: "Full timed exam" },
   { label: "Learn", labelKey: "nav.learn", to: "/learn", icon: "cap", blurb: "Strategy and format" },
 ];
