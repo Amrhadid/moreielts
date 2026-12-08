@@ -384,6 +384,42 @@ function checkMultiAnswer(userAnswers, question) {
   return { correct: true, matched: accepted.join(", ") };
 }
 
+// src/lib/pair-scoring.ts
+function letterKey(value) {
+  return normalizeText(value ?? "").toUpperCase();
+}
+function pairGroupKey(groupId, acceptedAnswers) {
+  const letters = [...new Set(acceptedAnswers.map(letterKey))].sort();
+  return `${groupId}|${letters.join(",")}`;
+}
+function isPairQuestion(renderer, acceptedAnswers) {
+  if (renderer !== "radio") return false;
+  const letters = new Set(acceptedAnswers.map(letterKey).filter(Boolean));
+  return letters.size > 1;
+}
+function pairVerdicts(items) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const key = pairGroupKey(item.groupId, item.acceptedAnswers);
+    const members = groups.get(key);
+    if (members) members.push(item);
+    else groups.set(key, [item]);
+  }
+  const verdicts = /* @__PURE__ */ new Map();
+  for (const members of groups.values()) {
+    if (members.length < 2) continue;
+    const accepted = new Set(members[0].acceptedAnswers.map(letterKey).filter(Boolean));
+    const credited = /* @__PURE__ */ new Set();
+    for (const member of [...members].sort((a, b) => a.orderIndex - b.orderIndex)) {
+      const given = letterKey(member.answer);
+      const correct = given !== "" && accepted.has(given) && !credited.has(given);
+      if (correct) credited.add(given);
+      verdicts.set(member.responseId, correct);
+    }
+  }
+  return verdicts;
+}
+
 // src/lib/scoring.ts
 function roundToHalfBand(value) {
   const scaled = value * 2;
@@ -499,6 +535,19 @@ function kickWorker(db) {
   });
   globalThis.EdgeRuntime?.waitUntil?.(call);
 }
+function markOne(mark) {
+  if (mark.renderer === "checkbox") {
+    let selected = [];
+    try {
+      const parsed = JSON.parse(mark.answer || "[]");
+      selected = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      selected = mark.answer.split(",").map((s) => s.trim());
+    }
+    return checkMultiAnswer(selected, mark.checkable).correct;
+  }
+  return checkAnswer(mark.answer, mark.checkable).correct;
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return preflight();
   try {
@@ -512,8 +561,9 @@ Deno.serve(async (req) => {
     if (attempt.user_id !== user.id) return json({ error: "forbidden" }, 403);
     const { data: questions, error: questionsError } = await db.from("ielts_questions").select(
       `id, type_code, accepted_answers, word_limit, spelling_policy,
-         accepts_plural, case_sensitive, scoring_rules,
+         accepts_plural, case_sensitive, scoring_rules, order_index,
          item_groups:ielts_item_groups!inner (
+           id,
            part_number,
            test_sections:ielts_test_sections!inner ( section, form_id )
          ),
@@ -524,42 +574,48 @@ Deno.serve(async (req) => {
     const responseByQuestion = new Map(
       (responses ?? []).map((r) => [r.question_id, r])
     );
-    const marked = [];
+    const pending = [];
+    const pairItems = [];
     for (const question of questions ?? []) {
       const group = question.item_groups;
       const sectionCode = group.test_sections.section;
       if (sectionCode !== "listening" && sectionCode !== "reading") continue;
       const response = responseByQuestion.get(question.id);
       if (!response) continue;
-      const checkable = {
-        acceptedAnswers: question.accepted_answers ?? [],
-        wordLimit: question.word_limit,
-        spellingPolicy: question.spelling_policy,
-        acceptsPlural: question.accepts_plural,
-        caseSensitive: question.case_sensitive,
-        scoringRules: question.scoring_rules ?? {}
-      };
+      const acceptedAnswers = question.accepted_answers ?? [];
       const renderer = question.question_types.renderer;
-      let isCorrect;
-      if (renderer === "checkbox") {
-        let selected = [];
-        try {
-          const parsed = JSON.parse(response.answer ?? "[]");
-          selected = Array.isArray(parsed) ? parsed : [];
-        } catch {
-          selected = (response.answer ?? "").split(",").map((s) => s.trim());
-        }
-        isCorrect = checkMultiAnswer(selected, checkable).correct;
-      } else {
-        isCorrect = checkAnswer(response.answer ?? "", checkable).correct;
+      if (isPairQuestion(renderer, acceptedAnswers)) {
+        pairItems.push({
+          responseId: response.id,
+          groupId: group.id,
+          orderIndex: question.order_index ?? 0,
+          acceptedAnswers,
+          answer: response.answer ?? ""
+        });
       }
-      marked.push({
-        id: response.id,
-        is_correct: isCorrect,
+      pending.push({
+        responseId: response.id,
+        checkable: {
+          acceptedAnswers,
+          wordLimit: question.word_limit,
+          spellingPolicy: question.spelling_policy,
+          acceptsPlural: question.accepts_plural,
+          caseSensitive: question.case_sensitive,
+          scoringRules: question.scoring_rules ?? {}
+        },
+        renderer,
+        answer: response.answer ?? "",
         section: sectionCode,
-        part_number: group.part_number
+        partNumber: group.part_number
       });
     }
+    const pairScores = pairVerdicts(pairItems);
+    const marked = pending.map((mark) => ({
+      id: mark.responseId,
+      is_correct: pairScores.has(mark.responseId) ? pairScores.get(mark.responseId) === true : markOne(mark),
+      section: mark.section,
+      part_number: mark.partNumber
+    }));
     for (const row of marked) {
       await db.from("ielts_responses").update({ is_correct: row.is_correct }).eq("id", row.id);
     }

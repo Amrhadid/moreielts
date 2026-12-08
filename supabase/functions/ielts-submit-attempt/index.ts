@@ -16,6 +16,7 @@ import {
   checkMultiAnswer,
   type CheckableQuestion,
 } from "../../../src/lib/answer-check.ts";
+import { isPairQuestion, pairVerdicts, type PairItem } from "../../../src/lib/pair-scoring.ts";
 import { scoreAttempt } from "../_shared/attempt-score.ts";
 
 /**
@@ -34,6 +35,31 @@ interface SubmitBody {
   attempt_id: string;
   /** Submit one section, or the whole attempt when omitted. */
   section?: "listening" | "reading" | "writing" | "speaking";
+}
+
+/** One answered objective box, held until the pair pass has run. */
+interface PendingMark {
+  responseId: string;
+  checkable: CheckableQuestion;
+  renderer: string;
+  answer: string;
+  section: string;
+  partNumber: number;
+}
+
+/** Single-question marking: the ordinary path, and the fallback for a lone box. */
+function markOne(mark: PendingMark): boolean {
+  if (mark.renderer === "checkbox") {
+    let selected: string[] = [];
+    try {
+      const parsed = JSON.parse(mark.answer || "[]");
+      selected = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      selected = mark.answer.split(",").map((s: string) => s.trim());
+    }
+    return checkMultiAnswer(selected, mark.checkable).correct;
+  }
+  return checkAnswer(mark.answer, mark.checkable).correct;
 }
 
 Deno.serve(async (req) => {
@@ -63,8 +89,9 @@ Deno.serve(async (req) => {
       .from("ielts_questions")
       .select(
         `id, type_code, accepted_answers, word_limit, spelling_policy,
-         accepts_plural, case_sensitive, scoring_rules,
+         accepts_plural, case_sensitive, scoring_rules, order_index,
          item_groups:ielts_item_groups!inner (
+           id,
            part_number,
            test_sections:ielts_test_sections!inner ( section, form_id )
          ),
@@ -83,12 +110,10 @@ Deno.serve(async (req) => {
       (responses ?? []).map((r) => [r.question_id, r]),
     );
 
-    const marked: Array<{
-      id: string;
-      is_correct: boolean;
-      section: string;
-      part_number: number;
-    }> = [];
+    const pending: PendingMark[] = [];
+    // Boxes that may share one accepted set ("choose TWO letters") are held
+    // here so a repeated letter cannot be paid for twice.
+    const pairItems: PairItem[] = [];
 
     for (const question of questions ?? []) {
       // deno-lint-ignore no-explicit-any
@@ -99,39 +124,53 @@ Deno.serve(async (req) => {
       const response = responseByQuestion.get(question.id);
       if (!response) continue;
 
-      const checkable: CheckableQuestion = {
-        acceptedAnswers: question.accepted_answers ?? [],
-        wordLimit: question.word_limit,
-        spellingPolicy: question.spelling_policy,
-        acceptsPlural: question.accepts_plural,
-        caseSensitive: question.case_sensitive,
-        scoringRules: question.scoring_rules ?? {},
-      };
-
-      // Multi-select answers are stored as a JSON array in the answer column.
+      const acceptedAnswers = question.accepted_answers ?? [];
       // deno-lint-ignore no-explicit-any
       const renderer = (question as any).question_types.renderer as string;
-      let isCorrect: boolean;
-      if (renderer === "checkbox") {
-        let selected: string[] = [];
-        try {
-          const parsed = JSON.parse(response.answer ?? "[]");
-          selected = Array.isArray(parsed) ? parsed : [];
-        } catch {
-          selected = (response.answer ?? "").split(",").map((s: string) => s.trim());
-        }
-        isCorrect = checkMultiAnswer(selected, checkable).correct;
-      } else {
-        isCorrect = checkAnswer(response.answer ?? "", checkable).correct;
+
+      if (isPairQuestion(renderer, acceptedAnswers)) {
+        pairItems.push({
+          responseId: response.id,
+          groupId: group.id as string,
+          orderIndex: question.order_index ?? 0,
+          acceptedAnswers,
+          answer: response.answer ?? "",
+        });
       }
 
-      marked.push({
-        id: response.id,
-        is_correct: isCorrect,
+      pending.push({
+        responseId: response.id,
+        checkable: {
+          acceptedAnswers,
+          wordLimit: question.word_limit,
+          spellingPolicy: question.spelling_policy,
+          acceptsPlural: question.accepts_plural,
+          caseSensitive: question.case_sensitive,
+          scoringRules: question.scoring_rules ?? {},
+        },
+        renderer,
+        answer: response.answer ?? "",
         section: sectionCode,
-        part_number: group.part_number,
+        partNumber: group.part_number,
       });
     }
+
+    // Paired boxes are settled together; everything else is marked on its own.
+    const pairScores = pairVerdicts(pairItems);
+
+    const marked: Array<{
+      id: string;
+      is_correct: boolean;
+      section: string;
+      part_number: number;
+    }> = pending.map((mark) => ({
+      id: mark.responseId,
+      is_correct: pairScores.has(mark.responseId)
+        ? pairScores.get(mark.responseId) === true
+        : markOne(mark),
+      section: mark.section,
+      part_number: mark.partNumber,
+    }));
 
     // Persist the marks. Only the service role may write this column.
     for (const row of marked) {
