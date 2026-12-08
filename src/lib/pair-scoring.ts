@@ -11,10 +11,10 @@
  * answers. These helpers group such questions and credit each accepted letter
  * once, so either order still scores full marks but a repeated letter does not.
  *
- * Pure and import-free apart from the normaliser, so the Edge Function and any
- * client-side marking run the same rule.
+ * Import-free on purpose: the Edge Function type-checks under Deno, which
+ * needs explicit file extensions, so this module carries its own tiny
+ * normaliser instead of reaching into answer-check.
  */
-import { normalizeText } from "./answer-check";
 
 /** One answered box that may belong to a paired set. */
 export interface PairItem {
@@ -30,7 +30,11 @@ export interface PairItem {
 
 /** Letters compare case-insensitively; " a " is the letter A. */
 function letterKey(value: string): string {
-  return normalizeText(value ?? "").toUpperCase();
+  return (value ?? "")
+    .normalize("NFKC")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
 }
 
 /**
