@@ -17,13 +17,13 @@
   --color-line: #dfe3e9;
   --color-line-strong: #c5ccd6;
 
-  /* Teal brand palette. */
-  --color-brand-50: #edf9f8;
-  --color-brand-100: #d6f1ee;
-  --color-brand-200: #a1dcd7;
-  --color-brand-500: #0f8a8a;
-  --color-brand-600: #0b7373;
-  --color-brand-700: #095c5c;
+  /* Indigo brand palette. */
+  --color-brand-50: #f3f3ff;
+  --color-brand-100: #e7e7ff;
+  --color-brand-200: #cacafa;
+  --color-brand-500: #5753c9;
+  --color-brand-600: #4945b5;
+  --color-brand-700: #383491;
   /* Text that sits on a brand-600 fill. */
   --color-on-brand: #ffffff;
 
