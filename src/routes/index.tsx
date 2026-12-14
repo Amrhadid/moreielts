@@ -127,7 +127,8 @@ function ActivityChart({ days, goal }: { days: Array<{ day: string; minutes: num
   );
 }
 
-export const Route = createFileRoute("/")({ component: HomeRoute });
+// Keep the entry page in the initial bundle so hydration needs no lazy route fetch.
+export const Route = createFileRoute("/")({ component: HomeRoute, codeSplitGroupings: [] });
 
 /**
  * The homepage is public: visitors without a session get the marketing landing
