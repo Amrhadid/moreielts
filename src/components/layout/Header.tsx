@@ -109,7 +109,7 @@ export function MarketingHeader() {
           <Logo />
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium" aria-label="Site">
-          <a href="#how" className="hidden rounded-lg px-3 py-2 text-ink-soft hover:bg-paper sm:block">
+          <a href="/#program" className="hidden rounded-lg px-3 py-2 text-ink-soft hover:bg-paper sm:block">
             How it works
           </a>
           <Link to="/learn" className="hidden rounded-lg px-3 py-2 text-ink-soft hover:bg-paper sm:block">

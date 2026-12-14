@@ -1,17 +1,17 @@
 import { cn } from "~/lib/cn";
 
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span
-        aria-hidden
-        className="display grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-[0.9375rem] text-on-brand"
-      >
+  if (compact) {
+    return (
+      <span className={cn("grid h-8 w-8 place-items-center rounded-lg bg-brand-600 font-bold text-on-brand", className)}>
         M
       </span>
-      {!compact && (
-        <span className="text-[1.0625rem] font-bold tracking-[-0.01em] text-ink">MoreIELTS</span>
-      )}
+    );
+  }
+
+  return (
+    <span dir="ltr" className={cn("inline-block font-[Inter,sans-serif] text-[22px] font-extrabold tracking-tight text-ink", className)}>
+      More<span className="text-brand-500">IELTS</span>
     </span>
   );
 }

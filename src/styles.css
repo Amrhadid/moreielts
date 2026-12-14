@@ -17,13 +17,13 @@
   --color-line: #dfe3e9;
   --color-line-strong: #c5ccd6;
 
-  /* Ink blue. 7.2:1 on paper. */
-  --color-brand-50: #e6ecfa;
-  --color-brand-100: #d3ddf5;
-  --color-brand-200: #a9bdea;
-  --color-brand-500: #335bc4;
-  --color-brand-600: #2448a8;
-  --color-brand-700: #1b367f;
+  /* Teal brand palette. */
+  --color-brand-50: #edf9f8;
+  --color-brand-100: #d6f1ee;
+  --color-brand-200: #a1dcd7;
+  --color-brand-500: #0f8a8a;
+  --color-brand-600: #0b7373;
+  --color-brand-700: #095c5c;
   /* Text that sits on a brand-600 fill. */
   --color-on-brand: #ffffff;
 
